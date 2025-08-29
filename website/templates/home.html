@@ -1,0 +1,464 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% if user.is_authenticated %}
+    <!-- Flight Booking Interface for Logged In Users -->
+    <div class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Hey {{ user.username }}, going anywhere?</h1>
+            <p class="hero-subtitle">Travel App - One app for your holiday needs.</p>
+        </div>
+    </div>
+
+    <!-- Service Navigation -->
+    <div class="service-nav">
+        <form method="POST" action="{% url 'home' %}" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="switch_service" value="flights">
+            <button type="submit" class="service-item {% if selected_service == 'flights' or not selected_service %}active{% endif %}">
+                <span>Flights</span>
+            </button>
+        </form>
+        
+        <form method="POST" action="{% url 'home' %}" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="switch_service" value="trains">
+            <button type="submit" class="service-item {% if selected_service == 'trains' %}active{% endif %}">
+                <span>Trains</span>
+            </button>
+        </form>
+        
+        <form method="POST" action="{% url 'home' %}" style="display: inline;">
+            {% csrf_token %}
+            <input type="hidden" name="switch_service" value="buses">
+            <button type="submit" class="service-item {% if selected_service == 'buses' %}active{% endif %}">
+                <span>Buses</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Flight Search Form -->
+    {% if selected_service == 'flights' or not selected_service %}
+    <div class="search-card">
+        <h3 class="form-title">Flight Search</h3>
+        <form method="POST" action="{% url 'home' %}">
+            {% csrf_token %}
+            <input type="hidden" name="service_type" value="flights">
+            <!-- Search Fields -->
+            <div class="search-fields">
+                <div class="field-group">
+                    <label>From</label>
+                    <input type="text" name="from" placeholder="Source City">
+                </div>
+                
+                <div class="swap-btn">⇄</div>
+                
+                <div class="field-group">
+                    <label>To</label>
+                    <input type="text" name="to" placeholder="Going Anywhere?">
+                </div>
+                
+                <div class="field-group">
+                    <label>Departure</label>
+                    <input type="date" name="departure" value="2025-08-29">
+                </div>
+                
+                <div class="field-group">
+                    <label>Passengers</label>
+                    <input type="text" name="passenger_class" placeholder="1" value="1">
+                </div>
+                
+                <button type="submit" class="search-btn">Search Flights</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Train Search Form -->
+    {% if selected_service == 'trains' %}
+    <div class="search-card">
+        <h3 class="form-title">Train Search</h3>
+        <form method="POST" action="{% url 'home' %}">
+            {% csrf_token %}
+            <input type="hidden" name="service_type" value="trains">
+            <!-- Search Fields -->
+            <div class="search-fields">
+                <div class="field-group">
+                    <label>From Station</label>
+                    <input type="text" name="from_station" placeholder="Central Station">
+                </div>
+                
+                <div class="swap-btn">⇄</div>
+                
+                <div class="field-group">
+                    <label>To Station</label>
+                    <input type="text" name="to_station" placeholder="Destination Station">
+                </div>
+                
+                <div class="field-group">
+                    <label>Departure Date</label>
+                    <input type="date" name="departure_date">
+                </div>
+                
+                <div class="field-group">
+                    <label>Passengers</label>
+                    <input type="number" name="passengers" placeholder="1" value="1" min="1">
+                </div>
+                
+                <button type="submit" class="search-btn">Search Trains</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+    <!-- Bus Search Form -->
+    {% if selected_service == 'buses' %}
+    <div class="search-card">
+        <h3 class="form-title">Bus Search</h3>
+        <form method="POST" action="{% url 'home' %}">
+            {% csrf_token %}
+            <input type="hidden" name="service_type" value="buses">
+            <!-- Search Fields -->
+            <div class="search-fields">
+                <div class="field-group">
+                    <label>From City</label>
+                    <input type="text" name="from_city" placeholder="Source City">
+                </div>
+                
+                <div class="swap-btn">⇄</div>
+                
+                <div class="field-group">
+                    <label>To City</label>
+                    <input type="text" name="to_city" placeholder="Destination City">
+                </div>
+                
+                <div class="field-group">
+                    <label>Travel Date</label>
+                    <input type="date" name="travel_date">
+                </div>
+                
+                <div class="field-group">
+                    <label>Number of Seats</label>
+                    <input type="number" name="seats" placeholder="1" value="1" min="1">
+                </div>
+                
+                <button type="submit" class="search-btn">Search Buses</button>
+            </div>
+        </form>
+    </div>
+    {% endif %}
+
+
+{% else %}
+    <!-- Login Form for Non-Authenticated Users -->
+    <div class="login-container">
+        <h1>Login to Your Travel Account</h1>
+        <form method="POST" action="{% url 'home' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="username" placeholder="Username" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Password" required>
+            </div>
+            <button type="submit" class="login-btn">Login</button>
+        </form>
+        <p class="register-link">
+            Don't have an account? <a href="{% url 'register' %}">Register here</a>
+        </p>
+    </div>
+{% endif %}
+
+<style>
+/* Hero Section */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    text-align: center;
+    padding: 60px 20px;
+    margin: -20px -20px 30px -20px;
+    position: relative;
+    overflow: hidden;
+}
+
+
+
+.hero-section::before {
+    content: "";
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    font-size: 40px;
+    animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-10px); }
+}
+
+.hero-title {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+
+/* Service Navigation */
+.service-nav {
+    display: flex;
+    background: white;
+    border-radius: 15px;
+    padding: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    overflow-x: auto;
+    gap: 20px;
+    align-items: center;
+}
+
+.service-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 15px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    position: relative;
+    min-width: 80px;
+    background: none;
+    border: none;
+    color: inherit;
+    font-size: inherit;
+}
+
+.service-item:hover {
+    background: #f0f0f0;
+    transform: translateY(-2px);
+}
+
+.service-item.active {
+    background: #667eea;
+    color: white;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.service-item.active:hover {
+    background: #5a6fd8;
+}
+
+.service-icon {
+    font-size: 1.8rem;
+}
+
+/* Search Card */
+.search-card {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    margin-bottom: 30px;
+}
+
+.form-title {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.5rem;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.search-fields {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+    margin-bottom: 25px;
+}
+
+.field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.field-group label {
+    font-weight: 500;
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.field-group input {
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.field-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.swap-btn {
+    background: #667eea;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    transition: background 0.3s ease;
+}
+
+.swap-btn:hover {
+    background: #5a6fd8;
+}
+
+.search-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 15px 30px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.search-btn:hover {
+    background: #5a6fd8;
+}
+
+/* Welcome Message */
+.welcome-msg {
+    text-align: center;
+    padding: 30px;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.welcome-msg h2 {
+    color: #333;
+    margin-bottom: 10px;
+}
+
+.welcome-msg p {
+    color: #666;
+    font-size: 1.1rem;
+}
+
+/* Login Form */
+.login-container {
+    max-width: 400px;
+    margin: 50px auto;
+    padding: 40px;
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.login-container h1 {
+    color: #333;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.login-btn {
+    width: 100%;
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 15px;
+    border-radius: 10px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.login-btn:hover {
+    background: #5a6fd8;
+}
+
+.register-link {
+    margin-top: 20px;
+    color: #666;
+}
+
+.register-link a {
+    color: #667eea;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.register-link a:hover {
+    text-decoration: underline;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .search-fields {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .swap-btn {
+        align-self: center;
+        margin: 10px 0;
+    }
+    
+    .service-nav {
+        padding: 10px;
+        gap: 15px;
+    }
+    
+    .hero-title {
+        font-size: 2rem;
+    }
+    
+    .search-card {
+        padding: 20px;
+    }
+    
+    .service-item {
+        min-width: 70px;
+        padding: 12px 15px;
+    }
+}
+</style>
+{% endblock %}
